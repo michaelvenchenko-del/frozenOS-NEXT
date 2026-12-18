@@ -2,7 +2,7 @@ name: Build ISO
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["bluebuild"]
+    workflows: ["Build Custom Image"]
     types:
       - completed
 
@@ -25,7 +25,6 @@ jobs:
           sudo chmod 1777 /mnt/tmp
           sudo mkdir -p /etc/containers
           echo -e '[storage]\ndriver = "overlay"\ngraphroot = "/mnt/containers/storage"\nrunroot = "/run/containers/storage"' | sudo tee /etc/containers/storage.conf
-          df -h
 
       - name: Install BlueBuild CLI
         run: |
@@ -33,15 +32,30 @@ jobs:
           sudo docker cp blue-build-installer:/out/bluebuild /usr/local/bin/bluebuild
           sudo docker rm blue-build-installer
           sudo chmod +x /usr/local/bin/bluebuild
-          bluebuild --version
 
       - name: Generate ISO
         run: |
           sudo TMPDIR=/mnt/tmp bluebuild generate-iso --output-dir /mnt/iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
 
-           - name: Upload ISO as GitHub Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: frozenos-next-x86_64-iso
-          path: /mnt/iso-out/frozenos-next-x86_64.iso
-          retention-days: 90
+      - name: Upload ISO to Pixeldrain and update GitHub Release
+        env:
+          PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RESPONSE=$(curl -s -T /mnt/iso-out/frozenos-next-x86_64.iso -u :"$PIXELDRAIN_API_KEY" https://pixeldrain.com)
+          echo "Pixeldrain response: $RESPONSE"
+          FILE_ID=$(echo "$RESPONSE" | jq -r '.id')
+          if [ "$FILE_ID" = "null" ] || [ -z "$FILE_ID" ]; then
+            echo "Upload failed!"
+            exit 1
+          fi
+          DOWNLOAD_URL="https://pixeldrain.com{FILE_ID}?download"
+          echo "Direct link: $DOWNLOAD_URL"
+
+          gh release delete iso-latest -y || true
+          gh release create iso-latest \
+            --title "frozenOS-NEXT (Fedora 44 GNOME)" \
+            --notes "### 📥 Скачать установочный образ (целый ISO)
+          👉 **[Скачать frozenos-next-x86_64.iso](${DOWNLOAD_URL})**
+
+          *Собрано автоматически на базе Fedora Silverblue 44 с окружением GNOME, расширениями и Chromium.*"
