@@ -46,4 +46,4 @@ modules:
         - com.github.tchx84.Flatseal
 
   # 5. Обязательный модуль подписи образа (не удаляйте)
- # - type: signing
+  - type: signing
