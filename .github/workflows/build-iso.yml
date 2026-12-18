@@ -1,9 +1,14 @@
 name: Build ISO
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["bluebuild"] # Должно точно совпадать с полем name: в вашем .github/workflows/build.yml
+    types:
+      - completed
 
 jobs:
   build-iso:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -12,8 +17,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build ISO with BlueBuild
-        uses: blue-build/github-action/generate-iso@v1
+      - name: Maximize build space
+        uses: easimon/maximize-build-space@master
         with:
-          recipe: recipe.yml
-          release_tag: latest
+          root-reserve-mb: 16384
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+
+      - name: Install BlueBuild CLI
+        run: |
+          bash <(curl -s https://githubusercontent.com)
+
+      - name: Generate ISO
+        run: |
+          mkdir -p iso-out
+          sudo bluebuild generate-iso --output-dir ./iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
+
+      - name: Upload ISO to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: iso-latest
+          name: frozenOS-NEXT ISO
+          files: iso-out/frozenos-next-x86_64.iso
