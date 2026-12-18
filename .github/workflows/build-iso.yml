@@ -39,9 +39,9 @@ jobs:
         run: |
           sudo TMPDIR=/mnt/tmp bluebuild generate-iso --output-dir /mnt/iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
 
-      - name: Upload ISO to GitHub Release
-        uses: softprops/action-gh-release@v2
+           - name: Upload ISO as GitHub Artifact
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: iso-latest
-          name: frozenOS-NEXT ISO
-          files: /mnt/iso-out/frozenos-next-x86_64.iso
+          name: frozenos-next-x86_64-iso
+          path: /mnt/iso-out/frozenos-next-x86_64.iso
+          retention-days: 90
