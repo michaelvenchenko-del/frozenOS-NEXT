@@ -11,19 +11,20 @@ modules:
       - source: system
         destination: /
 
-  # 2. Установка и удаление системных RPM-пакетов
-  - type: rpm-ostree
+    # 2. Установка и удаление системных RPM-пакетов (через актуальный модуль dnf)
+  - type: dnf
     install:
-      - gnome-tweaks
-      - fastfetch
-      - distrobox
-      - zsh
-      - git
-      - curl
-      - htop
+      packages:
+        - gnome-tweaks
+        - fastfetch
+        - zsh
+        - git
+        - curl
+        - htop
     remove:
-      - firefox
-      - gnome-tour
+      packages:
+        - firefox
+
 
   # 3. Автоматическая установка расширений GNOME
   - type: gnome-extensions
