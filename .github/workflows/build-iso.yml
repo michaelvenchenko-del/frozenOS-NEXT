@@ -2,7 +2,7 @@ name: Build ISO
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["bluebuild"] # Должно точно совпадать с полем name: в вашем .github/workflows/build.yml
+    workflows: ["bluebuild"]
     types:
       - completed
 
@@ -17,14 +17,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Maximize build space
-        uses: easimon/maximize-build-space@master
-        with:
-          root-reserve-mb: 16384
-          remove-dotnet: 'true'
-          remove-android: 'true'
-          remove-haskell: 'true'
-          remove-codeql: 'true'
+      - name: Free up disk space and move storage to /mnt
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker system prune -af
+          sudo mkdir -p /mnt/containers /mnt/tmp /mnt/iso-out
+          sudo chmod 1777 /mnt/tmp
+          sudo mkdir -p /etc/containers
+          echo -e '[storage]\ndriver = "overlay"\ngraphroot = "/mnt/containers/storage"\nrunroot = "/run/containers/storage"' | sudo tee /etc/containers/storage.conf
+          df -h
 
       - name: Install BlueBuild CLI
         run: |
@@ -34,15 +35,13 @@ jobs:
           sudo chmod +x /usr/local/bin/bluebuild
           bluebuild --version
 
-
       - name: Generate ISO
         run: |
-          mkdir -p iso-out
-          sudo bluebuild generate-iso --output-dir ./iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
+          sudo TMPDIR=/mnt/tmp bluebuild generate-iso --output-dir /mnt/iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
 
       - name: Upload ISO to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: iso-latest
           name: frozenOS-NEXT ISO
-          files: iso-out/frozenos-next-x86_64.iso
+          files: /mnt/iso-out/frozenos-next-x86_64.iso
