@@ -37,19 +37,21 @@ jobs:
         run: |
           sudo TMPDIR=/mnt/tmp bluebuild generate-iso --output-dir /mnt/iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
 
-      - name: Upload ISO to Pixeldrain and update GitHub Release
+            - name: Upload ISO to Pixeldrain and update GitHub Release
         env:
           PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          RESPONSE=$(curl -s -T /mnt/iso-out/frozenos-next-x86_64.iso -u :"$PIXELDRAIN_API_KEY" https://pixeldrain.com)
+          HOST="pixeldrain.com"
+          ENDPOINT="https://${HOST}/api/file/frozenos-next-x86_64.iso"
+          RESPONSE=$(curl -s -T /mnt/iso-out/frozenos-next-x86_64.iso -u :"$PIXELDRAIN_API_KEY" "$ENDPOINT")
           echo "Pixeldrain response: $RESPONSE"
           FILE_ID=$(echo "$RESPONSE" | jq -r '.id')
           if [ "$FILE_ID" = "null" ] || [ -z "$FILE_ID" ]; then
             echo "Upload failed!"
             exit 1
           fi
-          DOWNLOAD_URL="https://pixeldrain.com{FILE_ID}?download"
+          DOWNLOAD_URL="https://${HOST}/api/file/${FILE_ID}?download"
           echo "Direct link: $DOWNLOAD_URL"
 
           gh release delete iso-latest -y || true
