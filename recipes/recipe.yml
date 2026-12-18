@@ -34,8 +34,8 @@ modules:
       - AppIndicator and KStatusNotifierItem Support
       - GSConnect
 
-  # 4. Установка Flatpak-приложений из Flathub (включая Chromium)
-  - type: default-flatpaks
+    # 4. Установка Flatpak-приложений из Flathub (включая Chromium)
+  - type: default-flatpaks@v1
     notify: true
     system:
       install:
@@ -43,6 +43,7 @@ modules:
         - com.mattjakeman.ExtensionManager
         - org.videolan.VLC
         - com.github.tchx84.Flatseal
+
 
   # 5. Обязательный модуль подписи образа
   - type: signing
