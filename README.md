@@ -1,43 +1,37 @@
-# BlueBuild Template &nbsp; [![bluebuild build badge](https://github.com/blue-build/template/actions/workflows/build.yml/badge.svg)](https://github.com/blue-build/template/actions/workflows/build.yml)
+# frozenOS-NEXT ❄️
 
-See the [BlueBuild docs](https://blue-build.org/how-to/setup/) for quick setup instructions for setting up your own repository based on this template.
+Кастомный атомарный Linux-дистрибутив на базе **Fedora Silverblue 44** с рабочим окружением **GNOME**, преднастроенными расширениями и браузером **Chromium** из коробки.
 
-After setup, it is recommended you update this README to describe your custom image.
+## ✨ Особенности сборки
+* **База:** Fedora Silverblue 44 (`ghcr.io/ublue-os/silverblue-main`) с поддержкой атомарных обновлений и отката системы.
+* **Окружение GNOME:** предустановлены `gnome-tweaks`, а также расширения *Blur my Shell*, *Dash to Dock*, *AppIndicator* и *GSConnect*.
+* **Софт из коробки (Flatpak):** Chromium, Extension Manager, VLC и Flatseal.
+* **Утилиты в системе:** `fastfetch`, `distrobox`, `zsh`, `git`, `curl`, `htop`.
 
-## Installation
+---
 
-> [!WARNING]  
-> [This is an experimental feature](https://www.fedoraproject.org/wiki/Changes/OstreeNativeContainerStable), try at your own discretion.
+## 📥 Установка
 
-To rebase an existing atomic Fedora installation to the latest build:
+### Способ 1: Установка с нуля через ISO
+1. Перейдите в раздел **[Releases](https://github.com/michaelvenchenko-del/frozenOS-NEXT)** и скачайте актуальный файл `frozenos-next-x86_64.iso`.
+2. Запишите образ на флешку (через Rufus / BalenaEtcher / Ventoy) или подключите в виртуальной машине (**обязательно включите режим загрузки UEFI**).
+3. Пройдите стандартную установку.
 
-- First rebase to the unsigned image, to get the proper signing keys and policies installed:
-  ```
-  bootc switch ghcr.io/blue-build/template:latest
-  ```
-- Reboot to complete the rebase:
-  ```
-  systemctl reboot
-  ```
-- Then rebase to the signed image, like so:
-  ```
-  bootc switch --enforce-container-sigpolicy ghcr.io/blue-build/template:latest
-  ```
-- Reboot again to complete the installation
-  ```
-  systemctl reboot
-  ```
-
-The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
-
-## ISO
-
-If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.
-
-## Verification
-
-These images are signed with [Sigstore](https://www.sigstore.dev/)'s [cosign](https://github.com/sigstore/cosign). You can verify the signature by downloading the `cosign.pub` file from this repo and running the following command:
+### Способ 2: Переход с обычной Fedora Silverblue (Rebase)
+Если у вас уже установлена чистая Fedora Silverblue 44, переключите её на **frozenOS-NEXT** двумя командами в терминале:
 
 ```bash
-cosign verify --key cosign.pub ghcr.io/blue-build/template
+# 1. Переключение на неподписанный образ (первый шаг для импорта ключей)
+sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/michaelvenchenko-del/frozenos-next:44
+
+# Перезагрузите компьютер, а затем включите проверку подписи:
+sudo rpm-ostree rebase ostree-image-signed:docker://ghcr.io/michaelvenchenko-del/frozenos-next:44
+```
+
+---
+
+## 🔄 Обновление системы
+Обновления выходят автоматически при изменении конфигурации в репозитории. Чтобы обновить установленную систему, выполните в терминале:
+```bash
+rpm-ostree upgrade
 ```
