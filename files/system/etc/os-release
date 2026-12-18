@@ -1,0 +1,9 @@
+NAME="frozenOS-NEXT"
+VERSION="1.0 (Fedora 44 Silverblue Base)"
+ID=frozenos
+ID_LIKE=fedora
+VERSION_ID=44
+PRETTY_NAME="frozenOS"
+ANSI_COLOR="0;38;2;60;110;180"
+LOGO=fedora-logo-icon
+HOME_URL="https://github.com"

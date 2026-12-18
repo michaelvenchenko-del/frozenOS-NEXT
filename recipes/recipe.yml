@@ -1,8 +1,8 @@
-name: custom-gnome-os
-description: Моя кастомная сборка на базе Fedora Silverblue
+name: frozenos-next
+description: frozenOS-NEXT — кастомный дистрибутив на базе Fedora Silverblue 44
 
 base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest
+image-version: 44
 
 modules:
   # 1. Копирование ваших файлов, тем, обоев и конфигов (из папки files/system в /)
@@ -23,9 +23,7 @@ modules:
       - htop
     remove:
       - firefox
-      - firefox-langpacks
       - gnome-tour
-      - yelp
 
   # 3. Автоматическая установка расширений GNOME
   - type: gnome-extensions
@@ -45,5 +43,5 @@ modules:
         - org.videolan.VLC
         - com.github.tchx84.Flatseal
 
-  # 5. Обязательный модуль подписи образа (не удаляйте)
+  # 5. Обязательный модуль подписи образа
   - type: signing
