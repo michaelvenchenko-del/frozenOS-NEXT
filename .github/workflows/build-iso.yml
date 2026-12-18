@@ -28,7 +28,12 @@ jobs:
 
       - name: Install BlueBuild CLI
         run: |
-          bash <(curl -s https://githubusercontent.com)
+          sudo docker create --name blue-build-installer ghcr.io/blue-build/cli:latest-installer
+          sudo docker cp blue-build-installer:/out/bluebuild /usr/local/bin/bluebuild
+          sudo docker rm blue-build-installer
+          sudo chmod +x /usr/local/bin/bluebuild
+          bluebuild --version
+
 
       - name: Generate ISO
         run: |
