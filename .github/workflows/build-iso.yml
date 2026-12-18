@@ -1,0 +1,19 @@
+name: Build ISO
+on:
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build ISO with BlueBuild
+        uses: blue-build/github-action/generate-iso@v1
+        with:
+          recipe: recipe.yml
+          release_tag: latest
