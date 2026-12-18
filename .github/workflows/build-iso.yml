@@ -37,7 +37,7 @@ jobs:
         run: |
           sudo TMPDIR=/mnt/tmp bluebuild generate-iso --output-dir /mnt/iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
 
-            - name: Upload ISO to Pixeldrain and update GitHub Release
+      - name: Upload ISO to Pixeldrain and update GitHub Release
         env:
           PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
