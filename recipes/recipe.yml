@@ -1,45 +1,49 @@
----
-# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# image will be published to ghcr.io/<user>/<name>
-name: template
-# description will be included in the image's metadata
-description: This is my personal OS image.
+name: custom-gnome-os
+description: Моя кастомная сборка на базе Fedora Silverblue
 
-# the base image to build on top of (FROM) and the version tag to use
 base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific version of Fedora as well
+image-version: latest
 
-# module configuration, executed in order
-# you can include multiple instances of the same module
 modules:
+  # 1. Копирование ваших файлов, тем, обоев и конфигов (из папки files/system в /)
   - type: files
     files:
       - source: system
-        destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
+        destination: /
 
-  - type: dnf
-    repos:
-      copr:
-        - atim/starship
+  # 2. Установка и удаление системных RPM-пакетов
+  - type: rpm-ostree
     install:
-      packages:
-        - micro
-        - starship
+      - gnome-tweaks
+      - fastfetch
+      - distrobox
+      - zsh
+      - git
+      - curl
+      - htop
     remove:
-      packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+      - firefox
+      - firefox-langpacks
+      - gnome-tour
+      - yelp
 
+  # 3. Автоматическая установка расширений GNOME
+  - type: gnome-extensions
+    install:
+      - Blur my Shell
+      - Dash to Dock
+      - AppIndicator and KStatusNotifierItem Support
+      - GSConnect
+
+  # 4. Установка Flatpak-приложений из Flathub (включая Chromium)
   - type: default-flatpaks
-    configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
-        scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-          - org.mozilla.firefox
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
+    notify: true
+    system:
+      install:
+        - org.chromium.Chromium
+        - com.mattjakeman.ExtensionManager
+        - org.videolan.VLC
+        - com.github.tchx84.Flatseal
 
-  - type: signing # this sets up the proper policy & signing files for signed images to work fully
+  # 5. Обязательный модуль подписи образа (не удаляйте)
+  - type: signing
