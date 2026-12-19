@@ -56,4 +56,4 @@ modules:
 
 
   # 5. Обязательный модуль подписи образа
-  - type: signing
+    - type: signing
