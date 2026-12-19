@@ -5,7 +5,6 @@ base-image: ghcr.io/blue-build/base-images/fedora-silverblue
 image-version: 45
 
 modules:
-  modules:
   # Копирует всё из files/system/ (включая /etc/skel с твоим конфигом fastfetch и .zshrc) в корень образа
   - type: files
     files:
@@ -19,8 +18,7 @@ modules:
       - 'sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"frozenOS-NEXT (Fedora 45)\"/" /usr/lib/os-release'
       - "sed -i 's|^SHELL=.*|SHELL=/bin/zsh|' /etc/default/useradd"
 
-
-    # 2. Установка и удаление системных RPM-пакетов (через актуальный модуль dnf)
+  # 2. Установка и удаление системных RPM-пакетов (через актуальный модуль dnf)
   - type: dnf
     install:
       packages:
@@ -34,8 +32,7 @@ modules:
       packages:
         - firefox
 
-
-     # 3. Автоматическая установка расширений GNOME
+  # 3. Автоматическая установка расширений GNOME
   - type: gnome-extensions
     install:
       - 3193
@@ -43,6 +40,7 @@ modules:
       - 615
       - 1319
 
+  # 4. Установка Flatpak-приложений
   - type: default-flatpaks
     notify: true
     system:
@@ -50,9 +48,5 @@ modules:
         - org.chromium.Chromium
         - org.videolan.VLC
 
-
-
-
-
   # 5. Обязательный модуль подписи образа
-        - type: signing
+  - type: signing
