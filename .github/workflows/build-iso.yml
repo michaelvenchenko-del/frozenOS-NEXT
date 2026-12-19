@@ -35,7 +35,7 @@ jobs:
 
       - name: Generate ISO
         run: |
-          sudo TMPDIR=/mnt/tmp bluebuild generate-iso --output-dir /mnt/iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:44
+          sudo TMPDIR=/mnt/tmp bluebuild generate-iso --output-dir /mnt/iso-out --iso-name frozenos-next-x86_64.iso image ghcr.io/michaelvenchenko-del/frozenos-next:45
 
       - name: Upload ISO to Pixeldrain and update GitHub Release
         env:
@@ -56,8 +56,8 @@ jobs:
 
           gh release delete iso-latest -y || true
           gh release create iso-latest \
-            --title "frozenOS-NEXT (Fedora 44 GNOME)" \
+            --title "frozenOS-NEXT (Fedora 45 GNOME)" \
             --notes "### 📥 Скачать установочный образ (целый ISO)
           👉 **[Скачать frozenos-next-x86_64.iso](${DOWNLOAD_URL})**
 
-          *Собрано автоматически на базе Fedora Silverblue 44 с окружением GNOME, расширениями и Chromium.*"
+          *Собрано автоматически на базе Fedora Silverblue 45 с окружением GNOME, расширениями и Chromium.*"
