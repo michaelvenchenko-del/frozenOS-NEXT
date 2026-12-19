@@ -1,8 +1,8 @@
 name: frozenos-next
-description: frozenOS-NEXT — кастомный дистрибутив на базе Fedora Silverblue 44
+description: frozenOS-NEXT — кастомный дистрибутив на базе Fedora Silverblue 45
 
-base-image: ghcr.io/ublue-os/silverblue-main
-image-version: 44
+base-image: ghcr.io/blue-build/base-images/fedora-silverblue
+image-version: 45
 
 modules:
   # 1. Копирование ваших файлов, тем, обоев и конфигов (из папки files/system в /)
