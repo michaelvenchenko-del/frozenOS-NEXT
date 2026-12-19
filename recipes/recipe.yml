@@ -41,7 +41,7 @@ modules:
       - 1319
 
   # 4. Установка Flatpak-приложений
-  - type: default-flatpaks
+  - type: default-flatpaks@v1
     notify: true
     system:
       install:
