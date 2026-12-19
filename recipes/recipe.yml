@@ -5,11 +5,20 @@ base-image: ghcr.io/blue-build/base-images/fedora-silverblue
 image-version: 45
 
 modules:
-  # 1. Копирование ваших файлов, тем, обоев и конфигов (из папки files/system в /)
+  modules:
+  # Копирует всё из files/system/ (включая /etc/skel с твоим конфигом fastfetch и .zshrc) в корень образа
   - type: files
     files:
       - source: system
         destination: /
+
+  # Меняет название ОС на frozenOS-NEXT и ставит zsh по умолчанию для новых юзеров
+  - type: script
+    snippets:
+      - 'sed -i "s/^NAME=.*/NAME=\"frozenOS-NEXT\"/" /usr/lib/os-release'
+      - 'sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"frozenOS-NEXT (Fedora 45)\"/" /usr/lib/os-release'
+      - "sed -i 's|^SHELL=.*|SHELL=/bin/zsh|' /etc/default/useradd"
+
 
     # 2. Установка и удаление системных RPM-пакетов (через актуальный модуль dnf)
   - type: dnf
