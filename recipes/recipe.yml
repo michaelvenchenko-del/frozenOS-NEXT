@@ -35,20 +35,21 @@ modules:
         - firefox
 
 
-  # 3. Автоматическая установка расширений GNOME
+   # 3. Автоматическая установка расширений GNOME
   - type: gnome-extensions
     install:
-      - Blur my Shell
-      - Dash to Dock
-      - AppIndicator and KStatusNotifierItem Support
-      - GSConnect
+      - 3193 # Blur my Shell
+      - 307  # Dash to Dock
+      - 615  # AppIndicator and KStatusNotifierItem Support
+      - 1319 # GSConnect
 
-      - type: default-flatpaks
+  - type: default-flatpaks
     notify: true
     system:
       install:
         - org.chromium.Chromium
         - org.videolan.VLC
+
 
 
 
