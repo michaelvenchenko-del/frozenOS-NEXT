@@ -43,7 +43,7 @@ modules:
       - 615  # AppIndicator and KStatusNotifierItem Support
       - 1319 # GSConnect
 
-  - type: default-flatpaks
+      - type: default-flatpaks
     notify: true
     system:
       install:
